@@ -1,1 +1,1 @@
-# PMM-PalworldModManager
+# PalworldModManager
