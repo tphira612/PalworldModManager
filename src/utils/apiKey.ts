@@ -17,3 +17,9 @@ export async function getApiKey(): Promise<string | null> {
   const s = await getStore();
   return (await s.get<string>("nexusApiKey")) ?? null;
 }
+
+export async function clearApiKey() {
+  const s = await getStore();
+  await s.set("nexusApiKey", null);
+  await s.save();
+}

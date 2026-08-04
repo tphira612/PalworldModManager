@@ -11,7 +11,7 @@ export function useInstalledMods() {
   useEffect(() => {
     if (!gameRoot) return;
     setLoading(true);
-    invoke<InstalledMod[]>("get_installed_mods", { gameRoot })
+    invoke<InstalledMod[]>("get_installed_mods", { game_root: gameRoot })
       .then(setMods)
       .finally(() => setLoading(false));
   }, [gameRoot]);

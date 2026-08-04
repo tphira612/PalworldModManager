@@ -1,7 +1,7 @@
 use crate::utils::manifest::read_manifest;
 use crate::utils::mods_txt::read_mods_txt;
 use crate::utils::paths::{is_valid_palworld_root, GamePaths};
-use crate::api::nexus::{fetch_mod_info as nexus_fetch, NexusModInfo};
+use crate::api::nexus::{fetch_mod_info as nexus_fetch, get_user_profile as nexus_user_profile, NexusModInfo, NexusUserProfile};
 use std::path::PathBuf;
 use tauri::Manager;
 
@@ -65,4 +65,9 @@ pub fn get_installed_mods(app: tauri::AppHandle, game_root: String) -> Result<Ve
 #[tauri::command]
 pub async fn fetch_mod_info(api_key: String, mod_id: u64) -> Result<NexusModInfo, String> {
     nexus_fetch(&api_key, mod_id).await
+}
+
+#[tauri::command]
+pub async fn get_nexus_user_profile(api_key: String) -> Result<NexusUserProfile, String> {
+    nexus_user_profile(&api_key).await
 }

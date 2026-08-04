@@ -14,9 +14,18 @@ export function GameRootPicker() {
   }
 
   return (
-    <div>
-      <p>Game root: {gameRoot ?? "Not set"}</p>
-      <button onClick={handlePick}>Select Palworld Folder</button>
+    <div className="control-card">
+      <div className="control-header">
+        <h2>Game folder</h2>
+        <span className={`status-pill ${gameRoot ? "ready" : "pending"}`}>
+          {gameRoot ? "Ready" : "Not set"}
+        </span>
+      </div>
+      <p className="control-description">Choose your Palworld installation folder to enable mod management.</p>
+      <button onClick={handlePick} className="primary-action">
+        Select Palworld Folder
+      </button>
+      <p className="control-value">{gameRoot ?? "No folder selected yet"}</p>
     </div>
   );
 }
