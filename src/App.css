@@ -17,7 +17,7 @@ body {
   margin: 0;
   min-height: 100%;
   background: url("https://i.redd.it/8sm9otzcsqgd1.jpeg") center/cover no-repeat fixed;
-  overflow: auto;
+  overflow: hidden;
 }
 
 #root {
@@ -25,19 +25,20 @@ body {
 }
 
 .app-shell {
-  min-height: 100vh;
+  height: 100vh;
   padding: clamp(0.9rem, 2.4vw, 1.5rem);
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .dashboard-shell {
   max-width: 1200px;
   width: min(100%, 1200px);
-  margin: 2rem auto;
+  max-height: 100%;
+  margin: 0 auto;
   background: rgba(8, 15, 30, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(18px);
@@ -47,6 +48,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  overflow: hidden;
 }
 
 .hero-copy {
@@ -71,14 +73,26 @@ h1 {
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.8fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr);
   gap: 1rem;
   align-items: start;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
 }
 
 .dashboard-main,
 .dashboard-side {
   min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.dashboard-main::-webkit-scrollbar,
+.dashboard-side::-webkit-scrollbar {
+  display: none;
 }
 
 .dashboard-main {
@@ -86,13 +100,6 @@ h1 {
   border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 20px;
   padding: 1rem;
-  max-height: calc(100vh - 3.5rem);
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.dashboard-main::-webkit-scrollbar {
-  display: none;
 }
 
 .dashboard-side {
@@ -418,7 +425,7 @@ button:focus {
   }
 
   .dashboard-shell {
-    margin: 1rem auto;
+    margin: 0 auto;
   }
 }
 

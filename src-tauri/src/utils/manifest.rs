@@ -8,6 +8,8 @@ pub struct InstalledMod {
     pub file_id: u64,
     pub name: String,
     pub thumbnail_url: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
     pub kind: String, // "standard_pak" | "logic_pak" | "ue4ss"
     pub ue4ss_mod_name: Option<String>,
 }

@@ -1,11 +1,14 @@
-export type ModFileKind = "standard_pak" | "logic_pak" | "ue4ss";
+export type ModFileKind = "standard_pak" | "logic_pak" | "ue4ss" | "palschema";
 
 export interface InstalledMod {
   modId: number;
   fileId: number;
   name: string;
-  thumbnailUrl: string | null;
+  thumbnailUrl?: string;
   kind: ModFileKind;
-  ue4ssModName?: string; // only present for ue4ss kind, used for mods.txt lookup
+  description?: string;
+  ue4ssModName?: string;
   enabled: boolean;
+  path: string;
+  managed: boolean;
 }
