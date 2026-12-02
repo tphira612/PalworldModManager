@@ -40,6 +40,9 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      # Set when either release-please step below created a release, so the installer gets built.
+      tag: ${{ steps.release.outputs.tag_name || steps.final.outputs.tag_name }}
     steps:
       - name: Update the release PR (or create a release if one was just merged)
         id: release
@@ -98,8 +101,20 @@ jobs:
           exit 1
 
       - name: Create the tag and GitHub Release
+        id: final
         if: steps.count.outputs.pr != ''
         uses: googleapis/release-please-action@v4
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  # A release made with the workflow's own token doesn't start other workflows, so the
+  # installer build is called from here instead of waiting for a "release published" event.
+  installer:
+    needs: release-please
+    if: needs.release-please.outputs.tag != ''
+    uses: ./.github/workflows/release-installer.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag }}
+    permissions:
+      contents: write
