@@ -27,3 +27,24 @@ PalworldModManager.code-workspace
 .env
 .env.*
 !.env.example
+
+# AI assistant chats, prompts and local settings (Claude Code, Copilot, Cursor and similar).
+# They stay on this machine and never reach the public repo.
+.claude/
+CLAUDE.local.md
+.specstory/
+.cursor/
+.cursorrules
+.github/prompts/
+.github/chatmodes/
+*.prompt.md
+*.chatmode.md
+.copilot/
+.aider*
+.continue/
+.windsurf/
+.windsurfrules
+.cline/
+.clinerules
+.roo/
+.history/
