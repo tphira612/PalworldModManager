@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img width="900" alt="Palworld Mod Manager showing the installed mods dashboard" src="https://github.com/user-attachments/assets/1273c8d7-1ad8-48b8-b617-a1365e32270c" />
+  <img width="900" alt="Palworld Mod Manager showing the installed mods dashboard" src="docs/images/app-screenshot.png" />
 </p>
 
 ---
