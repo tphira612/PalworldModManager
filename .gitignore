@@ -22,3 +22,8 @@ PalworldModManager.code-workspace
 *.njsproj
 *.sln
 *.sw?
+
+# Local secrets (e.g. a Nexus API key)
+.env
+.env.*
+!.env.example
