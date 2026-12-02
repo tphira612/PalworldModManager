@@ -4,6 +4,7 @@ const KIND_LABELS: Record<ModFileKind, string> = {
   standard_pak: 'Pak Mod',
   logic_pak: 'Blueprint Mod',
   ue4ss: 'UE4SS Lua Mod',
+  palschema: 'PalSchema Mod',
 };
 
 export function ModCard({ mod }: { mod: InstalledMod }) {
