@@ -1,0 +1,105 @@
+# Automatic versioning, changelog and releases.
+# On every push to main, release-please reads the new commits (squash-merged PR titles such as
+# "fix: ..." or "feat: ...") and keeps one open "chore(main): release X.Y.Z" PR up to date.
+# That PR bumps the version in package.json, src-tauri/Cargo.toml, src-tauri/Cargo.lock and
+# src-tauri/tauri.conf.json together and updates CHANGELOG.md. Merging it creates the git tag
+# (vX.Y.Z) and the GitHub Release.
+#   fix:  -> patch (0.1.0 -> 0.1.1)
+#   feat: -> minor (0.1.0 -> 0.2.0)
+#   feat!: or a "BREAKING CHANGE:" footer -> major (1.0.0)
+# Other types (docs, ci, chore, test, refactor, build) don't trigger a release on their own.
+# Settings live in release-please-config.json and .release-please-manifest.json.
+#
+# Release every N PRs: once RELEASE_EVERY fix:/feat: PRs have merged since the last vX.Y.Z tag,
+# this workflow merges the release PR itself and then runs release-please again to create the
+# tag and the GitHub Release. (A merge made with the workflow's own token doesn't start a new
+# workflow run, so the second release-please step has to happen here.) You can still merge the
+# release PR by hand at any time to release early; the count restarts at every release.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never two release runs at once, so one can't merge while another is counting.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write       # create tags, releases and the release branch; merge the release PR
+  pull-requests: write  # open, update and merge the release PR
+  issues: write         # add the "autorelease" labels to that PR
+
+env:
+  RELEASE_EVERY: 5
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Update the release PR (or create a release if one was just merged)
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Check out main with tags
+        if: steps.release.outputs.release_created != 'true'
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Count fix/feat PRs since the last release
+        id: count
+        if: steps.release.outputs.release_created != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Count against the newest main, in case it moved while this run was queued.
+          git fetch --quiet --tags origin main
+          git checkout --quiet --detach FETCH_HEAD
+          last_tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+          if [ -z "$last_tag" ]; then
+            # Before the first release there's no tag, so count from the bootstrap commit instead.
+            last_tag=$(jq -r '."bootstrap-sha" // empty' release-please-config.json)
+            if [ -z "$last_tag" ]; then
+              echo "No vX.Y.Z tag or bootstrap-sha yet; nothing to count."
+              exit 0
+            fi
+          fi
+          # Squash merging makes each commit on main one PR, titled by its PR title.
+          count=$(git log --format=%s "$last_tag"..HEAD | grep -cE '^(feat|fix)(\([^)]*\))?!?: ' || true)
+          echo "fix/feat PRs since $last_tag: $count (release every $RELEASE_EVERY)"
+          pr=$(gh pr list --state open --label 'autorelease: pending' --base main --head release-please--branches--main --json number --jq '.[0].number')
+          echo "Open release PR: ${pr:-none}"
+          if [ "$count" -ge "$RELEASE_EVERY" ] && [ -n "$pr" ]; then
+            echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge the release PR
+        if: steps.count.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.count.outputs.pr }}
+        # The first step may have just updated this PR, and GitHub needs a moment to work out
+        # whether it can be merged, so try a few times before giving up.
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if gh pr merge "$PR" --squash; then exit 0; fi
+            echo "Merge attempt $attempt failed; retrying in 10s."
+            sleep 10
+          done
+          echo "::error::Couldn't merge release PR #$PR. Merge it by hand to release."
+          exit 1
+
+      - name: Create the tag and GitHub Release
+        if: steps.count.outputs.pr != ''
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

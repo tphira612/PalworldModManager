@@ -1,0 +1,26 @@
+name: Claude on @claude Mentions
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  answer:
+    if: contains(github.event.comment.body, '@claude') && github.event.comment.author_association == 'OWNER'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: |
+            --max-turns 15
+            --append-system-prompt "Investigate and explain only. Do not edit files or commit. Point to the exact files and line numbers. Say when you are guessing."
