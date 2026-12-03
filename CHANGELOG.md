@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/tphira612/PalworldModManager/compare/v0.1.1...v0.1.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **nexus:** store the API key where mod scans can read it ([#11](https://github.com/tphira612/PalworldModManager/issues/11)) ([d1ba76d](https://github.com/tphira612/PalworldModManager/commit/d1ba76d92b2f9287de09255e5c92e949c383f8c4))
+
 ## [0.1.1](https://github.com/tphira612/PalworldModManager/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 
