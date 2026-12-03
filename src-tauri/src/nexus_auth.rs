@@ -90,6 +90,19 @@ pub async fn nexus_login(app: AppHandle) -> Result<String, AuthError> {
     Ok(response)
 }
 
+/// Writes the Nexus API key to the OS keyring. Mod scans read this entry;
+/// the settings file alone is not visible to them.
+#[tauri::command]
+pub fn set_stored_api_key(key: String) -> Result<(), String> {
+    let trimmed = key.trim();
+    if trimmed.is_empty() {
+        return Err("API key is empty".to_string());
+    }
+    let entry = keyring::Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT)
+        .map_err(|e| e.to_string())?;
+    entry.set_password(trimmed).map_err(|e| e.to_string())
+}
+
 /// Reads the stored key back out. Returns Ok(None) if the user hasn't
 /// logged in yet rather than erroring, so callers can check auth state
 /// without wrapping every call in error handling.

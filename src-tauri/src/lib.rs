@@ -25,6 +25,7 @@ pub fn run() {
             commands::fetch_mod_info,
             commands::get_nexus_user_profile,
             nexus_auth::nexus_login,
+            nexus_auth::set_stored_api_key,
             nexus_auth::get_stored_api_key,
             nexus_auth::nexus_logout,
         ])
